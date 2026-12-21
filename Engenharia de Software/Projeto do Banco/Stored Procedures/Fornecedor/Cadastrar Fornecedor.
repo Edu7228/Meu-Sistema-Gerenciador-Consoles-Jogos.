@@ -1,0 +1,39 @@
+DELIMITER //
+CREATE PROCEDURE spCadastrarFornecedor(
+    IN pCodEndereco INT,
+    IN pPaisOrigem VARCHAR(45),
+    IN pEstado VARCHAR(45),
+    IN pCidade VARCHAR(45),
+    IN pBairro VARCHAR(45),
+    IN pLogradouro VARCHAR(60),
+    IN pCEP VARCHAR(45),
+    IN pNumero INT,
+    IN pComplemento VARCHAR(100),
+    IN pCodFornecedor INT,
+    IN pRazaoSocial VARCHAR(90),
+    IN pTelefone VARCHAR(45),
+    IN pCelular VARCHAR(45),
+    IN pEmail VARCHAR(45)
+)
+BEGIN
+    DECLARE vCodEndereco INT;
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        SELECT 'FALHA' AS RETORNO;
+    END;
+
+    START TRANSACTION;
+        INSERT INTO ENDERECO (CodEndereco, PaisOrigem, Estado, Cidade, Bairro, Logradouro, CEP, Numero, Complemento)
+        VALUES (pCodEndereco, pPaisOrigem, pEstado, pCidade, pBairro, pLogradouro, pCEP, pNumero, pComplemento);
+
+        SET vCodEndereco = LAST_INSERT_ID();
+
+        INSERT INTO FORNECEDOR (CodFornecedor, CodEndereco, RazaoSocial, Telefone, Celular, Email)
+        VALUES (pCodFornecedor, vCodEndereco, pRazaoSocial, pTelefone, pCelular, pEmail);
+    COMMIT;
+
+    SELECT 'SUCESSO' AS RETORNO;
+END//
+DELIMITER ;
+
