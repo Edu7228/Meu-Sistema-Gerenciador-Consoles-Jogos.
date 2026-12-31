@@ -1,0 +1,50 @@
+DELIMITER //
+	CREATE PROCEDURE spCadastrarCliente(
+		/*Declarando os parametros de entrada da procedure.*/
+		IN pCodEndereco INT,
+        IN pEstado VARCHAR(50),
+        IN pCidade VARCHAR(50),
+        IN pBairro VARCHAR(50),
+        IN pLogradouro VARCHAR(50),
+        IN pCEP VARCHAR(50),
+        IN pNumero INT,
+        IN pComplemento VARCHAR(100),
+        IN pCodCliente INT,
+        IN pDocumento VARCHAR(50),
+        IN pNome VARCHAR(50),
+        IN pSobrenome VARCHAR(50),
+        IN pDataNasc DATE,
+        IN pTelefone VARCHAR(50),
+        IN pCelular VARCHAR(50),
+        IN pEmail VARCHAR(80)
+    )
+    /*************************************************/
+    /*Iniciando a transação*/
+    BEGIN
+		DECLARE vCodEndereco INT; /*Declarar variavel para manipulação da agregação.*/
+        DECLARE EXIT HANDLER FOR SQLEXCEPTION /*Declarando instrução de escape caso erro.*/
+        BEGIN 
+			ROLLBACK; /*Reverter caso der erro*/
+            SELECT 'FALHA' AS RETORNO;
+        END;
+        /*******************************************************************************************************/
+        /*Processamento da transação.*/
+        START TRANSACTION;
+			/************** Gravando o endereço digitado. *************/
+			INSERT INTO Endereco (CodEndereco, Estado, Cidade, Bairro, Logradouro, CEP, Numero, Complemento)
+				VALUES(pCodEndereco, pEstado, pCidade, pBairro, pLogradouro, pCEP, pNumero, pComplemento);
+            
+            SET vCodEndereco = LAST_INSERT_ID(); /* --> Armazenando na variavel vCodEndereco, o ultimo ID gerado pelo o 'AUTO INCREMENT'*/
+            
+            /******************************************************************************************************/
+            INSERT INTO Cliente(CodCliente, CodEndereco, Documento, Nome, Sobrenome, DataNascimento, Telefone, Celular, Email)
+				VALUES(pCodCliente, vCodEndereco, pDocumento, pNome, pSobrenome, pDataNasc, pTelefone, pCelular, pEmail);
+                
+        COMMIT; /* --> Efetivar o cadastro no banco.*/
+        /*Mensagem de retorno de sucesso no cadastro*/     
+        SELECT 'SUCESSO' AS RETORNO;    
+    
+        /*******************************************************************************************************/
+    END //
+DELIMITER ;
+
