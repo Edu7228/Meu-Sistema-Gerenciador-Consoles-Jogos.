@@ -1,0 +1,17 @@
+CREATE PROCEDURE spConsultarFornecedor(
+		IN pNomeFornecedor VARCHAR(50)
+    )
+BEGIN
+		DECLARE EXIT HANDLER FOR SQLEXCEPTION
+        BEGIN
+			ROLLBACK;
+            SELECT 'FALHA' AS RETORNO;
+    END;
+    START TRANSACTION;
+		Select Fornec.CodFornecedor, Fornec.CodEndereco, Fornec.RazaoSocial, Fornec.Telefone, Fornec.Celular, Fornec.Email, Ende.CodEndereco,
+			Ende.PaisOrigem, Ende.Estado, Ende.Cidade, Ende.Bairro, Ende.Logradouro, Ende.CEP, Ende.Numero, Ende.Complemento
+        From Fornecedor Fornec Inner Join Endereco Ende on Fornec.CodEndereco = Ende.CodEndereco 
+        WHERE RazaoSocial = pNomeFornecedor;
+        
+        SELECT 'SUCESSO' AS RETORNO;
+    END
